@@ -1,0 +1,19 @@
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Assinatura e artefatos gerados
+keystore/
+keystore.properties
+*.jks
+*.keystore
+*.apk
+*.aab
+*.idsig
