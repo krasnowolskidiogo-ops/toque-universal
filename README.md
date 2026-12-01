@@ -1,6 +1,5 @@
 # Toque Universal
 
-[![Android CI](https://github.com/krasnowolskidiogo-ops/toque-universal/actions/workflows/android.yml/badge.svg)](https://github.com/krasnowolskidiogo-ops/toque-universal/actions/workflows/android.yml)
 [![Release](https://img.shields.io/github/v/release/krasnowolskidiogo-ops/toque-universal?color=3DDC84)](https://github.com/krasnowolskidiogo-ops/toque-universal/releases/latest)
 [![Licença](https://img.shields.io/github/license/krasnowolskidiogo-ops/toque-universal)](LICENSE)
 [![Android 10+](https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com/about/versions/10)
@@ -91,8 +90,6 @@ gradlew.bat assembleDebug
 O APK sai em `app/build/outputs/apk/debug/`.
 
 Versões usadas: AGP 8.7.3, Gradle 8.11.1, Kotlin 2.0.21, Compose BOM 2024.12.01, compileSdk 35, minSdk 29.
-
-O workflow em [`.github/workflows/android.yml`](.github/workflows/android.yml) compila o APK de debug a cada push e o disponibiliza como artefato.
 
 ## Assinatura
 
