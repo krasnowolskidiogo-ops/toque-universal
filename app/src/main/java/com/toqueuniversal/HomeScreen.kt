@@ -57,7 +57,7 @@ fun HomeScreen(
         item {
             ScreenHeader(
                 title = "Seus sons",
-                subtitle = "Use qualquer arquivo de áudio. Tudo fica no celular, sem internet.",
+                subtitle = "Use qualquer arquivo de áudio. Tudo fica no celular.",
             )
         }
 

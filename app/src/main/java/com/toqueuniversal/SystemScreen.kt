@@ -354,13 +354,14 @@ fun SystemScreen(
             Box(Modifier.padding(vertical = 8.dp)) {
                 Column {
                     Text(
-                        text = "Toque Universal 1.0",
+                        text = "Toque Universal 1.1.0",
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Medium,
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        text = "Funciona offline. Sem anúncios, sem contas e sem permissão de internet.",
+                        text = "As funções locais funcionam offline. A aba Músicas usa internet " +
+                            "só para buscar prévias. Sem anúncios e sem contas.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

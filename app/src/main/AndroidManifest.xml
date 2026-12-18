@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Apenas para buscar prévias na aba Músicas. O resto do app é offline. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- Permite gravar o toque/alarme/notificação padrão do sistema. -->
     <uses-permission
         android:name="android.permission.WRITE_SETTINGS"

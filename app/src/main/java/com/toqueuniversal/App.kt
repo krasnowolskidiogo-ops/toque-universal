@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -350,6 +351,32 @@ private fun AppContent(
         }
     }
 
+    val previewOnline: (String) -> Unit = { url ->
+        if (!previewer.toggle(Uri.parse(url), AudioAttributes.USAGE_MEDIA)) {
+            message = "Não foi possível reproduzir esta prévia."
+        }
+    }
+
+    val useOnlineTrack: (OnlineTrack, SoundKind?) -> Unit = { track, kind ->
+        scope.launch {
+            busy = "Baixando prévia…"
+            val result = withContext(Dispatchers.IO) {
+                runCatching { MusicApi.downloadPreview(context, track) }
+            }
+            busy = null
+            result.onSuccess { sound ->
+                refresh++
+                if (kind != null) {
+                    applyTo(kind, sound.uri)
+                } else {
+                    message = "\"${sound.name}\" adicionado à biblioteca."
+                }
+            }.onFailure {
+                message = it.message ?: "Não foi possível baixar esta prévia."
+            }
+        }
+    }
+
     val deleteSound: (Sound) -> Unit = { sound ->
         scope.launch {
             busy = "Excluindo…"
@@ -386,7 +413,7 @@ private fun AppContent(
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             NavigationBar {
-                val labels = listOf("Início", "Biblioteca", "Contatos", "Sistema")
+                val labels = listOf("Início", "Biblioteca", "Músicas", "Contatos", "Sistema")
                 labels.forEachIndexed { index, label ->
                     NavigationBarItem(
                         selected = tab == index,
@@ -405,7 +432,8 @@ private fun AppContent(
                                     painterResource(R.drawable.ic_music),
                                     contentDescription = null,
                                 )
-                                2 -> Icon(Icons.Filled.Person, contentDescription = null)
+                                2 -> Icon(Icons.Filled.Search, contentDescription = null)
+                                3 -> Icon(Icons.Filled.Person, contentDescription = null)
                                 else -> Icon(
                                     painterResource(R.drawable.ic_tune),
                                     contentDescription = null,
@@ -440,7 +468,13 @@ private fun AppContent(
                     onApply = applyTo,
                     onDelete = deleteSound,
                 )
-                2 -> ContactsScreen(
+                2 -> MusicScreen(
+                    playing = previewer.playing,
+                    onPreview = previewOnline,
+                    onUse = useOnlineTrack,
+                    onMessage = { message = it },
+                )
+                3 -> ContactsScreen(
                     hasRead = hasRead,
                     hasWrite = hasWrite,
                     contacts = contacts,

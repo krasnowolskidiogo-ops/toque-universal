@@ -68,9 +68,32 @@ object SoundStore {
             ?: guessMime(displayName)
         val safeName = sanitize(displayName)
 
+        return writeSound(context, safeName, mime, size) { output ->
+            resolver.openInputStream(source)?.use { input -> input.copyTo(output) }
+                ?: error("Não foi possível abrir o arquivo escolhido.")
+        }
+    }
+
+    /** Grava uma prévia baixada da internet direto na pasta de toques. */
+    fun importBytes(context: Context, bytes: ByteArray, displayName: String, mime: String): Sound {
+        require(bytes.isNotEmpty()) { "O arquivo baixado está vazio." }
+        require(bytes.size <= MAX_BYTES) { "Arquivo muito grande. O limite é 60 MB." }
+        return writeSound(context, sanitize(displayName), mime, bytes.size.toLong()) { output ->
+            output.write(bytes)
+        }
+    }
+
+    private fun writeSound(
+        context: Context,
+        safeName: String,
+        mime: String,
+        size: Long,
+        write: (java.io.OutputStream) -> Unit,
+    ): Sound {
         // Já importado com o mesmo nome e tamanho? Reaproveita em vez de duplicar.
         findExisting(context, safeName, size)?.let { return it }
 
+        val resolver = context.contentResolver
         val values = ContentValues().apply {
             put(MediaStore.Audio.Media.DISPLAY_NAME, safeName)
             put(MediaStore.Audio.Media.TITLE, safeName.substringBeforeLast('.').ifBlank { safeName })
@@ -86,10 +109,8 @@ object SoundStore {
             ?: error("Não foi possível criar o arquivo de áudio no celular.")
 
         try {
-            resolver.openOutputStream(uri)?.use { output ->
-                resolver.openInputStream(source)?.use { input -> input.copyTo(output) }
-                    ?: error("Não foi possível abrir o arquivo escolhido.")
-            } ?: error("Não foi possível gravar o áudio no celular.")
+            resolver.openOutputStream(uri)?.use(write)
+                ?: error("Não foi possível gravar o áudio no celular.")
 
             resolver.update(
                 uri,
